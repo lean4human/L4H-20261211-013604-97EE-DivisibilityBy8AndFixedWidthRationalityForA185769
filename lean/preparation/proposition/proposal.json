@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "With $b_{n,k}$ as in the transposition result and $T_{k+1}$ the width-$(k+1)$ transfer matrix (on states $S_{k+1}$, with $\\mathbf1$ the all-ones vector), $8\\mid b_{n,k}$ for all $n,k\\ge1$, and for each fixed $k\\ge1$, $\\sum_{n\\ge1}b_{n,k}z^n=z\\,\\mathbf1^{\\mathsf T}(I-zT_{k+1})^{-1}\\mathbf1$, a rational function. Consequently every fixed column, and by transposition every fixed row, satisfies some eventual homogeneous constant-coefficient recurrence over $\\mathbb Q$ (rationals $c_1,\\dots,c_d$ and $N$ with $u_n=\\sum_{j=1}^dc_ju_{n-j}$ for all $n\\ge N$).",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\nopen Classical\n\n/-- Source (note.tex, Section 1): trace-admissible `(n+1) × m` binary arrays. -/\ndef traceAdmissible (n m : ℕ) (A : Fin (n + 1) → Fin m → Bool) : Prop :=\n  let e : ℕ → ℕ → ℕ := fun i j =>\n    if h : i < n + 1 ∧ j < m then (A ⟨i, h.1⟩ ⟨j, h.2⟩).toNat else 0\n  let t : ℕ → ℕ → ℕ := fun i j => e i j + e (i + 1) (j + 1)\n  (∀ i j : ℕ, i < n → j + 2 < m → t i j ≠ t i (j + 1)) ∧\n  (∀ i j : ℕ, i + 1 < n → j + 1 < m → t i j ≠ t (i + 1) j)\n\n/-- Number of admissible `(n+1) × m` binary arrays. -/\nnoncomputable def traceCount (n m : ℕ) : ℕ :=\n  Nat.card {A : Fin (n + 1) → Fin m → Bool // traceAdmissible n m A}\n\n/-- Source (Section 6): `b_{n,k}` counts admissible `(n+1) × (k+1)` arrays (A185769). -/\nnoncomputable def hardinB (n k : ℕ) : ℕ := traceCount n (k + 1)\n\n/-- Entry `r_j` of a binary row of length `m` as a natural number (0 out of range). -/\ndef rowVal {m : ℕ} (r : Fin m → Bool) (j : ℕ) : ℕ :=\n  if h : j < m then (r ⟨j, h⟩).toNat else 0\n\n/-- Source (Section 2): `τ_j(r,s) = r_j + s_{j+1}`. -/\ndef tau {m : ℕ} (p : (Fin m → Bool) × (Fin m → Bool)) (j : ℕ) : ℕ :=\n  rowVal p.1 j + rowVal p.2 (j + 1)\n\n/-- Source (Section 2): state set `S_m = {(r,s) : τ_j ≠ τ_{j+1} for 0 ≤ j < m-2}`. -/\ndef inStates (m : ℕ) (p : (Fin m → Bool) × (Fin m → Bool)) : Prop :=\n  ∀ j : ℕ, j + 2 < m → tau p j ≠ tau p (j + 1)\n\n/-- The state type `S_m`. -/\nabbrev States (m : ℕ) := {p : (Fin m → Bool) × (Fin m → Bool) // inStates m p}\n\n/-- Source (Section 2): transfer matrix `T_m`; entry `((r,s),(s',t))` is `1` exactly when\n`s' = s` and `τ_j(r,s) ≠ τ_j(s,t)` for every `0 ≤ j < m-1`. -/\nnoncomputable def transferMatrix (m : ℕ) : Matrix (States m) (States m) ℤ :=\n  fun p q => if p.1.2 = q.1.1 ∧ ∀ j : ℕ, j + 1 < m → tau p.1 j ≠ tau q.1 j then 1 else 0\n\n/-- Eventual homogeneous linear recurrence with fixed rational coefficients. -/\ndef EventuallyLinRec (u : ℕ → ℚ) : Prop :=\n  ∃ d : ℕ, ∃ c : Fin d → ℚ, ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n    u (n + d) = ∑ j : Fin d, c j * u (n + d - (j.val + 1))\n\n/-- Corollary 7: (i) `8 ∣ b_{n,k}` for all `n, k ≥ 1`; (ii) for each `k ≥ 1`,\n`Σ_{n≥1} b_{n,k} z^n = z 1ᵀ (I - z T_{k+1})⁻¹ 1` in `ℚ⟦z⟧`; (iii) every fixed column\n`n ↦ b_{n,k}` and every fixed row `k ↦ b_{n,k}` satisfies an eventual homogeneous\nlinear recurrence with fixed rational coefficients. -/\ndef wishpool_target_prop : Prop :=\n  (∀ n k : ℕ, 1 ≤ n → 1 ≤ k → 8 ∣ hardinB n k) ∧\n  (∀ k : ℕ, 1 ≤ k →\n    let M : Matrix (States (k + 1)) (States (k + 1)) (PowerSeries ℚ) :=\n      1 - (PowerSeries.X : PowerSeries ℚ) •\n        (transferMatrix (k + 1)).map (fun x : ℤ => (x : PowerSeries ℚ))\n    PowerSeries.mk (fun n => if n = 0 then 0 else (hardinB n k : ℚ))\n      = PowerSeries.X * ∑ p : States (k + 1), ∑ q : States (k + 1), M⁻¹ p q) ∧\n  (∀ k : ℕ, 1 ≤ k → EventuallyLinRec (fun n => (hardinB n k : ℚ))) ∧\n  (∀ n : ℕ, 1 ≤ n → EventuallyLinRec (fun k => (hardinB n k : ℚ)))\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-f6d21007690523df8010832b3670a8f8f2e2679e",
+  "reading": {
+    "en": {
+      "contribution": "Divisibility by 8 comes from a complementation involution and free corner entries. The generating function is the transfer-matrix formula, rational by the adjugate formula for the inverse, and transposition handles rows.",
+      "credit": "Proved by Haobo Ma and Wenlin Zhang; table A185769 is R. H. Hardin's; the transfer-matrix method is classical (Stanley).",
+      "motivation": "These are structural facts about all of Hardin's bivariate table, not only the sixth column.",
+      "statement": "With $b_{n,k}$ as in the transposition result and $T_{k+1}$ the width-$(k+1)$ transfer matrix (on states $S_{k+1}$, with $\\mathbf1$ the all-ones vector), $8\\mid b_{n,k}$ for all $n,k\\ge1$, and for each fixed $k\\ge1$, $\\sum_{n\\ge1}b_{n,k}z^n=z\\,\\mathbf1^{\\mathsf T}(I-zT_{k+1})^{-1}\\mathbf1$, a rational function. Consequently every fixed column, and by transposition every fixed row, satisfies some eventual homogeneous constant-coefficient recurrence over $\\mathbb Q$ (rationals $c_1,\\dots,c_d$ and $N$ with $u_n=\\sum_{j=1}^dc_ju_{n-j}$ for all $n\\ge N$).",
+      "title": "Divisibility by 8 and fixed-width rationality for A185769"
+    },
+    "zh": {
+      "contribution": "8 整除性来自补集对合与自由的角元素；母函数即转移矩阵公式，由逆矩阵的伴随矩阵公式知其为有理函数，行的情形由转置得到。",
+      "credit": "由 Haobo Ma 与 Wenlin Zhang 证明；表 A185769 属于 R. H. Hardin；转移矩阵方法是经典的（Stanley）。",
+      "motivation": "这些是关于 Hardin 整个二元表的结构性事实，而不仅限于第六列。",
+      "statement": "沿用转置结果中的 $b_{n,k}$，$T_{k+1}$ 为宽度 $k+1$ 的转移矩阵（作用在状态集 $S_{k+1}$ 上，$\\mathbf1$ 为全 1 向量）。则对所有 $n,k\\ge1$ 有 $8\\mid b_{n,k}$；且对每个固定的 $k\\ge1$，$\\sum_{n\\ge1}b_{n,k}z^n=z\\,\\mathbf1^{\\mathsf T}(I-zT_{k+1})^{-1}\\mathbf1$ 为有理函数。因此每个固定的列、并由转置每个固定的行，都满足某个有理系数的最终齐次常系数递推（存在有理数 $c_1,\\dots,c_d$ 与 $N$，使对所有 $n\\ge N$ 有 $u_n=\\sum_{j=1}^dc_ju_{n-j}$）。",
+      "title": "A185769 的 8 整除性与固定宽度的有理性"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-013604-97EE-DivisibilityBy8AndFixedWidthRationalityForA185769",
+  "review_scope": {
+    "boundary_cases": "$n=0$ or $k=0$ excluded as in the source (e.g. $b_{0,0}=2$ is not divisible by 8).",
+    "correspondence": {
+      "conclusion": "$8\\mid b_{n,k}$; $\\sum_{n\\ge1}b_{n,k}z^n=z\\mathbf1^T(I-zT_{k+1})^{-1}\\mathbf1$; every fixed column and row satisfies some eventual homogeneous linear recurrence with rational coefficients.",
+      "correspondence": "Divisibility `8 ∣ hardinB n k` for n,k≥1 matches s7, which correctly excludes the boundary b_{0,0}=2. The GF clause uses the same transfer matrix as c2 at width k+1 over ℚ⟦X⟧. M = 1 − X•T has determinant with constant term 1, so Mathlib's `M⁻¹` is a genuine inverse, and X·Σ_{p,q} M⁻¹ p q is exactly z 1ᵀ(I−zT_{k+1})^{-1}1. `EventuallyLinRec` (some d, rational c, some N) faithfully encodes 'some eventual homogeneous constant-coefficient recurrence'. It is asserted for every fixed column k≥1 and every fixed row n≥1; the out-of-range index 0 values do not matter because N is existential. The predicate is not trivially satisfiable, since c is fixed and must work for all n≥N.",
+      "definitions": "$b_{n,k}$ as in c6. $T_{k+1}$ is the transfer matrix of width $m=k+1$ (Section 2/4): states $S_m$ = pairs of rows $(r,s)$ with $\\tau_j(r,s)\\ne\\tau_{j+1}(r,s)$ for $0\\le j<m-2$, $\\tau_j(r,s)=r_j+s_{j+1}$; edge $(r,s)\\to(s,t)$ iff $(s,t)\\in S_m$ and $\\tau_j(r,s)\\ne\\tau_j(s,t)$ for $0\\le j<m-1$. Eventual homogeneous constant-coefficient recurrence: some $d$, rationals $c_1..c_d$ and $N$ with $u_n=\\sum_{j=1}^dc_ju_{n-j}$ for all $n\\ge N$.",
+      "hypotheses": "$n,k\\ge1$.",
+      "reviewer": "site-review-0Zq3ltTAHE7zJaerj86TQFiyl4m58eO6OTjPKrT4ps4",
+      "scope": "Original curated target direct-83e24af4a575d53f592a1fdc / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "With $b_{n,k}$ as in the transposition result and $T_{k+1}$ the width-$(k+1)$ transfer matrix (on states $S_{k+1}$, with $\\mathbf1$ the all-ones vector), $8\\mid b_{n,k}$ for all $n,k\\ge1$, and for each fixed $k\\ge1$, $\\sum_{n\\ge1}b_{n,k}z^n=z\\,\\mathbf1^{\\mathsf T}(I-zT_{k+1})^{-1}\\mathbf1$, a rational function. Consequently every fixed column, and by transposition every fixed row, satisfies some eventual homogeneous constant-coefficient recurrence over $\\mathbb Q$ (rationals $c_1,\\dots,c_d$ and $N$ with $u_n=\\sum_{j=1}^dc_ju_{n-j}$ for all $n\\ge N$)."
+    },
+    "dependencies": "Transfer representation (c2) for general width; complementation involution and free corner entries; adjugate formula; transposition (c6).",
+    "domains": "$n,k\\in\\mathbb N$ with $n,k\\ge1$; formal power series over $\\mathbb Q$; matrices over $\\mathbb Q[[z]]$.",
+    "nonvacuity": "$b_{1,1}=16$, $b_{1,5}=680$ are nonzero multiples of 8; the GF identity is concrete.",
+    "preparer": "site-publication-f6d21007690523df8010832b3670a8f8f2e2679e",
+    "reviewer": "site-review-0Zq3ltTAHE7zJaerj86TQFiyl4m58eO6OTjPKrT4ps4",
+    "source_sha256": "c245547712533bdd9c93b6ee307e1d5e7ba16df359bc8584afbc68bd3e744eaa",
+    "target_digest": "e958520e69469d7630843dd1cbf64c4b148cbc7c4887841f3bf9158e70dc3c2a"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "Manuscript lines 295–302",
+    "path": "README.md",
+    "prior_credit": "Proved by Haobo Ma and Wenlin Zhang; table A185769 is R. H. Hardin's; the transfer-matrix method is classical (Stanley).",
+    "revision": "f6d21007690523df8010832b3670a8f8f2e2679e",
+    "sha256": "c245547712533bdd9c93b6ee307e1d5e7ba16df359bc8584afbc68bd3e744eaa"
+  },
+  "source_digest": "c245547712533bdd9c93b6ee307e1d5e7ba16df359bc8584afbc68bd3e744eaa",
+  "sources": {
+    "README.md": {
+      "sha256": "c245547712533bdd9c93b6ee307e1d5e7ba16df359bc8584afbc68bd3e744eaa"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Classical\n\n/-- Source (note.tex, Section 1): trace-admissible `(n+1) × m` binary arrays. -/\ndef traceAdmissible (n m : ℕ) (A : Fin (n + 1) → Fin m → Bool) : Prop :=\n  let e : ℕ → ℕ → ℕ := fun i j =>\n    if h : i < n + 1 ∧ j < m then (A ⟨i, h.1⟩ ⟨j, h.2⟩).toNat else 0\n  let t : ℕ → ℕ → ℕ := fun i j => e i j + e (i + 1) (j + 1)\n  (∀ i j : ℕ, i < n → j + 2 < m → t i j ≠ t i (j + 1)) ∧\n  (∀ i j : ℕ, i + 1 < n → j + 1 < m → t i j ≠ t (i + 1) j)\n\n/-- Number of admissible `(n+1) × m` binary arrays. -/\nnoncomputable def traceCount (n m : ℕ) : ℕ :=\n  Nat.card {A : Fin (n + 1) → Fin m → Bool // traceAdmissible n m A}\n\n/-- Source (Section 6): `b_{n,k}` counts admissible `(n+1) × (k+1)` arrays (A185769). -/\nnoncomputable def hardinB (n k : ℕ) : ℕ := traceCount n (k + 1)\n\n/-- Entry `r_j` of a binary row of length `m` as a natural number (0 out of range). -/\ndef rowVal {m : ℕ} (r : Fin m → Bool) (j : ℕ) : ℕ :=\n  if h : j < m then (r ⟨j, h⟩).toNat else 0\n\n/-- Source (Section 2): `τ_j(r,s) = r_j + s_{j+1}`. -/\ndef tau {m : ℕ} (p : (Fin m → Bool) × (Fin m → Bool)) (j : ℕ) : ℕ :=\n  rowVal p.1 j + rowVal p.2 (j + 1)\n\n/-- Source (Section 2): state set `S_m = {(r,s) : τ_j ≠ τ_{j+1} for 0 ≤ j < m-2}`. -/\ndef inStates (m : ℕ) (p : (Fin m → Bool) × (Fin m → Bool)) : Prop :=\n  ∀ j : ℕ, j + 2 < m → tau p j ≠ tau p (j + 1)\n\n/-- The state type `S_m`. -/\nabbrev States (m : ℕ) := {p : (Fin m → Bool) × (Fin m → Bool) // inStates m p}\n\n/-- Source (Section 2): transfer matrix `T_m`; entry `((r,s),(s',t))` is `1` exactly when\n`s' = s` and `τ_j(r,s) ≠ τ_j(s,t)` for every `0 ≤ j < m-1`. -/\nnoncomputable def transferMatrix (m : ℕ) : Matrix (States m) (States m) ℤ :=\n  fun p q => if p.1.2 = q.1.1 ∧ ∀ j : ℕ, j + 1 < m → tau p.1 j ≠ tau q.1 j then 1 else 0\n\n/-- Eventual homogeneous linear recurrence with fixed rational coefficients. -/\ndef EventuallyLinRec (u : ℕ → ℚ) : Prop :=\n  ∃ d : ℕ, ∃ c : Fin d → ℚ, ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n    u (n + d) = ∑ j : Fin d, c j * u (n + d - (j.val + 1))\n\n/-- Corollary 7: (i) `8 ∣ b_{n,k}` for all `n, k ≥ 1`; (ii) for each `k ≥ 1`,\n`Σ_{n≥1} b_{n,k} z^n = z 1ᵀ (I - z T_{k+1})⁻¹ 1` in `ℚ⟦z⟧`; (iii) every fixed column\n`n ↦ b_{n,k}` and every fixed row `k ↦ b_{n,k}` satisfies an eventual homogeneous\nlinear recurrence with fixed rational coefficients. -/\ndef wishpool_target_prop : Prop :=\n  (∀ n k : ℕ, 1 ≤ n → 1 ≤ k → 8 ∣ hardinB n k) ∧\n  (∀ k : ℕ, 1 ≤ k →\n    let M : Matrix (States (k + 1)) (States (k + 1)) (PowerSeries ℚ) :=\n      1 - (PowerSeries.X : PowerSeries ℚ) •\n        (transferMatrix (k + 1)).map (fun x : ℤ => (x : PowerSeries ℚ))\n    PowerSeries.mk (fun n => if n = 0 then 0 else (hardinB n k : ℚ))\n      = PowerSeries.X * ∑ p : States (k + 1), ∑ q : States (k + 1), M⁻¹ p q) ∧\n  (∀ k : ℕ, 1 ≤ k → EventuallyLinRec (fun n => (hardinB n k : ℚ))) ∧\n  (∀ n : ℕ, 1 ≤ n → EventuallyLinRec (fun k => (hardinB n k : ℚ)))\n",
+    "state": "preparing",
+    "target_digest": "e958520e69469d7630843dd1cbf64c4b148cbc7c4887841f3bf9158e70dc3c2a"
+  },
+  "target_id": "proposition"
+}
