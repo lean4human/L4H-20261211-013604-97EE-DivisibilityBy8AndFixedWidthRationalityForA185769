@@ -24,6 +24,30 @@
           "value": "这些是关于 Hardin 整个二元表的结构性事实，而不仅限于第六列。\n\n8 整除性来自补集对合与自由的角元素；母函数即转移矩阵公式，由逆矩阵的伴随矩阵公式知其为有理函数，行的情形由转置得到。"
         }
       },
+      "review": {
+        "boundary_cases": "$n=0$ or $k=0$ excluded as in the source (e.g. $b_{0,0}=2$ is not divisible by 8).",
+        "correspondence": {
+          "conclusion": "$8\\mid b_{n,k}$; $\\sum_{n\\ge1}b_{n,k}z^n=z\\mathbf1^T(I-zT_{k+1})^{-1}\\mathbf1$; every fixed column and row satisfies some eventual homogeneous linear recurrence with rational coefficients.",
+          "correspondence": "Divisibility `8 ∣ hardinB n k` for n,k≥1 matches s7, which correctly excludes the boundary b_{0,0}=2. The GF clause uses the same transfer matrix as c2 at width k+1 over ℚ⟦X⟧. M = 1 − X•T has determinant with constant term 1, so Mathlib's `M⁻¹` is a genuine inverse, and X·Σ_{p,q} M⁻¹ p q is exactly z 1ᵀ(I−zT_{k+1})^{-1}1. `EventuallyLinRec` (some d, rational c, some N) faithfully encodes 'some eventual homogeneous constant-coefficient recurrence'. It is asserted for every fixed column k≥1 and every fixed row n≥1; the out-of-range index 0 values do not matter because N is existential. The predicate is not trivially satisfiable, since c is fixed and must work for all n≥N.",
+          "definitions": "$b_{n,k}$ as in c6. $T_{k+1}$ is the transfer matrix of width $m=k+1$ (Section 2/4): states $S_m$ = pairs of rows $(r,s)$ with $\\tau_j(r,s)\\ne\\tau_{j+1}(r,s)$ for $0\\le j<m-2$, $\\tau_j(r,s)=r_j+s_{j+1}$; edge $(r,s)\\to(s,t)$ iff $(s,t)\\in S_m$ and $\\tau_j(r,s)\\ne\\tau_j(s,t)$ for $0\\le j<m-1$. Eventual homogeneous constant-coefficient recurrence: some $d$, rationals $c_1..c_d$ and $N$ with $u_n=\\sum_{j=1}^dc_ju_{n-j}$ for all $n\\ge N$.",
+          "hypotheses": "$n,k\\ge1$.",
+          "reviewer": "site-review-0Zq3ltTAHE7zJaerj86TQFiyl4m58eO6OTjPKrT4ps4",
+          "scope": "Original curated target direct-83e24af4a575d53f592a1fdc / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+          "source_statement": "With $b_{n,k}$ as in the transposition result and $T_{k+1}$ the width-$(k+1)$ transfer matrix (on states $S_{k+1}$, with $\\mathbf1$ the all-ones vector), $8\\mid b_{n,k}$ for all $n,k\\ge1$, and for each fixed $k\\ge1$, $\\sum_{n\\ge1}b_{n,k}z^n=z\\,\\mathbf1^{\\mathsf T}(I-zT_{k+1})^{-1}\\mathbf1$, a rational function. Consequently every fixed column, and by transposition every fixed row, satisfies some eventual homogeneous constant-coefficient recurrence over $\\mathbb Q$ (rationals $c_1,\\dots,c_d$ and $N$ with $u_n=\\sum_{j=1}^dc_ju_{n-j}$ for all $n\\ge N$)."
+        },
+        "dependencies": "Transfer representation (c2) for general width; complementation involution and free corner entries; adjugate formula; transposition (c6).",
+        "domains": "$n,k\\in\\mathbb N$ with $n,k\\ge1$; formal power series over $\\mathbb Q$; matrices over $\\mathbb Q[[z]]$.",
+        "evidence": {
+          "audit_sha256": "1854a02ded6303c478e2f4bb953c28e217e1bd2261557f5ed9fa7e7f1379c114",
+          "owner_pull_request": 1,
+          "proposal_sha256": "90ebe239d96fcfe5352eda2fb4f7a7d5662169be5af0e058212d5208742c0625"
+        },
+        "nonvacuity": "$b_{1,1}=16$, $b_{1,5}=680$ are nonzero multiples of 8; the GF identity is concrete.",
+        "preparer": "site-publication-f6d21007690523df8010832b3670a8f8f2e2679e",
+        "reviewer": "site-review-0Zq3ltTAHE7zJaerj86TQFiyl4m58eO6OTjPKrT4ps4",
+        "source_sha256": "c245547712533bdd9c93b6ee307e1d5e7ba16df359bc8584afbc68bd3e744eaa",
+        "target_digest": "e958520e69469d7630843dd1cbf64c4b148cbc7c4887841f3bf9158e70dc3c2a"
+      },
       "source": {
         "authors": [
           "Haobo Ma",
@@ -35,7 +59,7 @@
         "revision": "f6d21007690523df8010832b3670a8f8f2e2679e",
         "sha256": "c245547712533bdd9c93b6ee307e1d5e7ba16df359bc8584afbc68bd3e744eaa"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "e958520e69469d7630843dd1cbf64c4b148cbc7c4887841f3bf9158e70dc3c2a"
     }
   }
