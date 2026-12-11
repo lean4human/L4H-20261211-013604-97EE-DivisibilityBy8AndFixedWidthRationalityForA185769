@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-013604-97EE-DivisibilityBy8AndFixedWidthRationalityForA185769",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "written-result",
+      "reading": {
+        "en": {
+          "statement": "With $b_{n,k}$ as in the transposition result and $T_{k+1}$ the width-$(k+1)$ transfer matrix (on states $S_{k+1}$, with $\\mathbf1$ the all-ones vector), $8\\mid b_{n,k}$ for all $n,k\\ge1$, and for each fixed $k\\ge1$, $\\sum_{n\\ge1}b_{n,k}z^n=z\\,\\mathbf1^{\\mathsf T}(I-zT_{k+1})^{-1}\\mathbf1$, a rational function. Consequently every fixed column, and by transposition every fixed row, satisfies some eventual homogeneous constant-coefficient recurrence over $\\mathbb Q$ (rationals $c_1,\\dots,c_d$ and $N$ with $u_n=\\sum_{j=1}^dc_ju_{n-j}$ for all $n\\ge N$).",
+          "title": "Divisibility by 8 and fixed-width rationality for A185769",
+          "value": "These are structural facts about all of Hardin's bivariate table, not only the sixth column.\n\nDivisibility by 8 comes from a complementation involution and free corner entries. The generating function is the transfer-matrix formula, rational by the adjugate formula for the inverse, and transposition handles rows."
+        },
+        "zh": {
+          "statement": "沿用转置结果中的 $b_{n,k}$，$T_{k+1}$ 为宽度 $k+1$ 的转移矩阵（作用在状态集 $S_{k+1}$ 上，$\\mathbf1$ 为全 1 向量）。则对所有 $n,k\\ge1$ 有 $8\\mid b_{n,k}$；且对每个固定的 $k\\ge1$，$\\sum_{n\\ge1}b_{n,k}z^n=z\\,\\mathbf1^{\\mathsf T}(I-zT_{k+1})^{-1}\\mathbf1$ 为有理函数。因此每个固定的列、并由转置每个固定的行，都满足某个有理系数的最终齐次常系数递推（存在有理数 $c_1,\\dots,c_d$ 与 $N$，使对所有 $n\\ge N$ 有 $u_n=\\sum_{j=1}^dc_ju_{n-j}$）。",
+          "title": "A185769 的 8 整除性与固定宽度的有理性",
+          "value": "这些是关于 Hardin 整个二元表的结构性事实，而不仅限于第六列。\n\n8 整除性来自补集对合与自由的角元素；母函数即转移矩阵公式，由逆矩阵的伴随矩阵公式知其为有理函数，行的情形由转置得到。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "locator": "Manuscript lines 295–302",
+        "path": "README.md",
+        "prior_credit": "Proved by Haobo Ma and Wenlin Zhang; table A185769 is R. H. Hardin's; the transfer-matrix method is classical (Stanley).",
+        "revision": "f6d21007690523df8010832b3670a8f8f2e2679e",
+        "sha256": "c245547712533bdd9c93b6ee307e1d5e7ba16df359bc8584afbc68bd3e744eaa"
+      },
+      "state": "preparing",
+      "target_digest": "e958520e69469d7630843dd1cbf64c4b148cbc7c4887841f3bf9158e70dc3c2a"
+    }
+  }
 }
